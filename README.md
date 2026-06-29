@@ -46,3 +46,4 @@ A small Azure project to practice Terraform on a free Azure account. It creates:
 - The app service uses the Free (`F1`) tier.
 - Change `prefix` or `location` in `variables.tf` if needed.
 - For a real project, add a remote backend and limit resource names for naming rules.
+
