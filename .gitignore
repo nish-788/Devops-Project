@@ -1,0 +1,12 @@
+#Terraform
+*.tfstate
+*.tfstate.*
+*.terraform/
+*.terraform.lock.hcl
+*.crash.log
+
+//secrets and keys
+
+*.tfvars
+id_rsa.pem
+*.pem
