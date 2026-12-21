@@ -1,5 +1,7 @@
 # DevOps Project — Azure Terraform, step by step
 
+[![Terraform CI](https://github.com/nish-788/Devops-Project/actions/workflows/terraform.yml/badge.svg)](https://github.com/nish-788/Devops-Project/actions/workflows/terraform.yml)
+
 A hands-on DevOps project that builds a small, scalable Azure setup with
 Terraform, one piece at a time. The goal is to learn real infrastructure
 by building it, not just reading about it.
@@ -98,10 +100,26 @@ Public IP -> NIC -> NSG -> Subnet -> VM (Nginx)
 │       ├── main.tf
 │       ├── variables.tf
 │       └── outputs.tf
+├── .github/workflows/
+│   └── terraform.yml       # CI: fmt + validate on every PR
 ├── terraform.tfvars.example
 ├── LICENSE                 # MIT
 └── CONTRIBUTING.md
 ```
+
+## Continuous integration
+
+Every pull request and every push to `main` runs GitHub Actions
+([`.github/workflows/terraform.yml`](.github/workflows/terraform.yml)):
+
+- `terraform fmt -check -recursive` — formatting must be clean
+- `terraform init -backend=false` + `terraform validate` — the
+  configuration must be valid
+
+This job needs no Azure login, so it stays green for contributors.
+A `terraform plan` job is included in the workflow file, commented
+out — to enable it, add the Azure service-principal secrets listed
+there (`AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`).
 
 ## Cost note
 
@@ -114,7 +132,7 @@ while it exists. Run `terraform destroy` when you're done practising.
 - [x] Step 1: Resource group + VNet + VM + Nginx
 - [x] Step 2: Storage Account as a reusable module
 - [ ] Step 3: Remote state backend (Azure Storage) so state isn't local
-- [ ] Step 4: GitHub Actions — `terraform fmt`, `validate` and `plan` on every PR
+- [x] Step 4: GitHub Actions — `terraform fmt` and `validate` on every PR (`plan` is in the workflow, commented out until Azure secrets are added)
 - [ ] Step 5: Monitoring + alerts for the VM
 
 ## Contributing
