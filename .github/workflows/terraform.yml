@@ -1,0 +1,67 @@
+name: Terraform CI
+
+# Runs on every pull request and every push to main.
+# This job needs no Azure login — it only checks formatting and
+# that the configuration is valid. That keeps CI green for
+# contributors who don't have Azure credentials.
+on:
+  pull_request:
+    paths:
+      - "**.tf"
+      - ".github/workflows/terraform.yml"
+  push:
+    branches: [main]
+    paths:
+      - "**.tf"
+      - ".github/workflows/terraform.yml"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  terraform:
+    name: fmt + validate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.5.7"
+
+      - name: Check formatting
+        run: terraform fmt -check -recursive -diff
+
+      - name: Initialise (no backend, no Azure login needed)
+        run: terraform init -backend=false
+
+      - name: Validate configuration
+        run: terraform validate
+
+  # Optional: terraform plan, only when Azure credentials are set up.
+  # To enable it, add these repository secrets (Settings → Secrets →
+  # Actions) and uncomment the job below:
+  #   AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID
+  # and give the service principal Contributor on the subscription.
+  # Until then, this job stays commented out so CI stays green.
+  #
+  # plan:
+  #   name: terraform plan
+  #   runs-on: ubuntu-latest
+  #   needs: terraform
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - uses: hashicorp/setup-terraform@v3
+  #       with:
+  #         terraform_version: "1.5.7"
+  #     - uses: azure/login@v2
+  #       with:
+  #         client-id: ${{ secrets.AZURE_CLIENT_ID }}
+  #         tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+  #         subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+  #     - run: terraform init
+  #     - run: terraform plan -no-color
