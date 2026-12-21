@@ -4,6 +4,14 @@ resource "azurerm_resource_group" "rg" {
   location = var.location
 }
 
+// Storage Account, as a reusable module (Step 2)
+module "storage" {
+  source              = "./modules/storage"
+  prefix              = var.prefix
+  resource_group_name = azurerm_resource_group.rg.name
+  location            = azurerm_resource_group.rg.location
+}
+
 // networking
 
 resource "azurerm_virtual_network" "vnet" {
@@ -135,7 +143,7 @@ resource "azurerm_linux_virtual_machine" "vm" {
   source_image_reference {
     publisher = "Canonical"
     offer     = "UbuntuServer"
-    sku       = "18.04-LTS"
+    sku       = "22.04-LTS"
     version   = "latest"
   }
 

@@ -1,49 +1,127 @@
-# Azure Terraform Hands-On Project
+# DevOps Project — Azure Terraform, step by step
 
-A small Azure project to practice Terraform on a free Azure account. It creates:
+A hands-on DevOps project that builds a small, scalable Azure setup with
+Terraform, one piece at a time. The goal is to learn real infrastructure
+by building it, not just reading about it.
+
+**Current stage:** a Linux VM behind a secured network, with Nginx serving
+a test page, plus a Storage Account for app assets.
+
+## What it creates
 
 - Azure Resource Group
-- Azure Storage Account
-- Azure App Service Plan (Free tier)
-- Azure App Service
+- Virtual Network `10.0.0.0/16` + Subnet `10.0.1.0/24`
+- Network Security Group — SSH only from your IP, HTTP open to everyone
+- Standard Static Public IP
+- Linux VM (Ubuntu 22.04, `Standard_B1s` by default) with Nginx installed on boot
+- Storage Account (in `modules/storage`) for static assets
+
+```
+Internet
+   |
+   | HTTP (80) / SSH (22, your IP only)
+   v
+Public IP -> NIC -> NSG -> Subnet -> VM (Nginx)
+                                  -> Storage Account
+```
 
 ## Prerequisites
 
-- Terraform installed
-- Azure CLI installed
-- Azure subscription active and linked to the free account
+- [Terraform](https://developer.hashicorp.com/terraform/install) >= 1.5.0
+- [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli)
+- An Azure subscription (free account works — this uses free / cheap tiers)
 
-## Quick Start
+## Quick start
 
-1. Login to Azure:
+1. Log in to Azure:
+
    ```bash
    az login
    az account set --subscription "<your-subscription-name-or-id>"
    ```
 
-2. Initialize Terraform:
+2. Find your public IP, and create your variables file (never commit it):
+
+   ```bash
+   curl -s https://ifconfig.me
+   cp terraform.tfvars.example terraform.tfvars
+   # edit terraform.tfvars and put your IP in my_ip, e.g. "203.0.113.10"
+   ```
+
+3. Deploy:
+
    ```bash
    terraform init
-   ```
-
-3. Preview the deployment:
-   ```bash
    terraform plan
-   ```
-
-4. Apply the deployment:
-   ```bash
    terraform apply
    ```
 
-5. Destroy resources when done to avoid using the free quota:
+4. Open the website URL from the output:
+
+   ```bash
+   terraform output website_url
+   ```
+
+5. SSH in:
+
+   ```bash
+   terraform output -raw ssh_command
+   # then run the command it prints, e.g. ssh -i id_rsa.pem azureuser@<public-ip>
+   ```
+
+6. Destroy when you're done, so you don't pay for a running VM:
+
    ```bash
    terraform destroy
    ```
 
-## Notes
+## Variables
 
-- The app service uses the Free (`F1`) tier.
-- Change `prefix` or `location` in `variables.tf` if needed.
-- For a real project, add a remote backend and limit resource names for naming rules.
+| Name | Default | What it does |
+| --- | --- | --- |
+| `prefix` | `handson` | Prefix for all resource names |
+| `location` | `centralus` | Azure region |
+| `admin_username` | `azureuser` | VM admin user |
+| `vm_size` | `Standard_B1s` | Cheap VM size, change if you need more power |
+| `my_ip` | *(required)* | Your public IP, without `/32`. SSH is only allowed from this IP |
 
+## Project structure
+
+```
+.
+├── main.tf                 # Resource group, network, NSG, VM
+├── variables.tf            # All inputs, with validation
+├── outputs.tf              # Resource group, IP, website URL, SSH command
+├── providers.tf            # Terraform + Azure provider versions
+├── modules/
+│   └── storage/            # Storage Account module
+│       ├── main.tf
+│       ├── variables.tf
+│       └── outputs.tf
+├── terraform.tfvars.example
+├── LICENSE                 # MIT
+└── CONTRIBUTING.md
+```
+
+## Cost note
+
+The VM defaults to `Standard_B1s` and the Storage Account uses the
+standard low-cost tier. A Standard Public IP still costs a small amount
+while it exists. Run `terraform destroy` when you're done practising.
+
+## Roadmap
+
+- [x] Step 1: Resource group + VNet + VM + Nginx
+- [x] Step 2: Storage Account as a reusable module
+- [ ] Step 3: Remote state backend (Azure Storage) so state isn't local
+- [ ] Step 4: GitHub Actions — `terraform fmt`, `validate` and `plan` on every PR
+- [ ] Step 5: Monitoring + alerts for the VM
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Small, focused PRs are welcome —
+a bug fix, a doc fix, or one new module at a time.
+
+## License
+
+MIT — see [LICENSE](LICENSE).

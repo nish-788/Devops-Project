@@ -1,12 +1,16 @@
-#Terraform
+# Terraform
 *.tfstate
 *.tfstate.*
-*.terraform/
-*.terraform.lock.hcl
+.terraform/
 *.crash.log
+*.crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
 
-//secrets and keys
-
+# Secrets and keys — never commit these
 *.tfvars
+!terraform.tfvars.example
 id_rsa.pem
 *.pem

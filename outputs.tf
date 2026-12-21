@@ -22,3 +22,8 @@ output "ssh_command" {
   description = "The SSH command to access the VM."
   value       = "ssh -i id_rsa.pem ${var.admin_username}@${azurerm_public_ip.public_ip.ip_address}"
 }
+
+output "storage_account_name" {
+  description = "The name of the Storage Account."
+  value       = module.storage.storage_account_name
+}
